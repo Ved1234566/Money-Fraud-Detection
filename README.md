@@ -64,7 +64,19 @@ The Gold table adds a `withdrawal_status` column:
 
 ## Email alerts
 
-`alerts/send_alert.py` reads the Gold table, picks up to 100 rows where `amount` is above 10,000 and emails them through Mailtrap. This fixed threshold is separate from the `withdrawal_status` limit check.
+`alerts/send_alert.py` reads the Gold table, picks the 100 most recent rows where `amount` is above 10,000 and emails them through Mailtrap. This fixed threshold is separate from the `withdrawal_status` limit check.
+
+The email is an HTML table with a plain text fallback. The subject and first line give the total number of matching transactions.
+
+| Column | Source |
+|---|---|
+| Customer | `first_name`, `last_name`, `customer_id` |
+| Amount | `currency`, `amount` |
+| Merchant | `merchant_name`, `merchant_category` |
+| Channel | `payment_channel` |
+| City | `city` |
+| Time | `transaction_timestamp` |
+| Transaction ID | `transaction_id` |
 
 It runs as a Databricks Job with two tasks:
 
@@ -78,6 +90,8 @@ The `send_alert` task needs `mailtrap` in its environment dependencies. The scri
 Known limits:
 
 - Every run resends all matching rows, including ones already reported.
+- A transaction with no matching customer shows the name as `Unknown`.
+- The threshold compares raw amounts, so INR and USD are treated the same.
 - The Mailtrap demo sender (`hello@demomailtrap.co`) only delivers to the Mailtrap account owner's address.
 
 ## Supabase sink
