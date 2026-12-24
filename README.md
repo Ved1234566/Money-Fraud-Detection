@@ -1,15 +1,17 @@
 # Real-Time Fraud Detection Pipeline
 
-A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks Lakeflow Spark Declarative Pipelines and Supabase PostgreSQL. It reads transaction events from Kafka, cleans them, joins them with customer data and flags transactions that exceed the customer's limit.
+A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks Lakeflow Spark Declarative Pipelines and Supabase PostgreSQL. It reads transaction events from Kafka, cleans them, joins them with customer data, flags transactions that exceed the customer's limit and sends an email alert for large amounts.
 
-![Uploading DAG_Graph.png…]()
-
+![DAG graph](images/DAG_Graph.png)
 
 ## Tech stack
 
-- Apache Kafka for transaction streaming
+- Apache Kafka (Confluent) for transaction streaming
 - PySpark on Databricks Lakeflow Spark Declarative Pipelines
 - Supabase PostgreSQL for customer and transaction data
+- Databricks Jobs to run the pipeline and then the alert
+- Databricks Secrets for credentials
+- Mailtrap Python SDK for email alerts
 - Python
 
 ## Repository structure
@@ -21,6 +23,8 @@ A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks L
 │   └── SILVER_2.py    # Customer Silver table
 ├── Gold/
 │   └── GOLD.py        # Customer enrichment and limit check
+├── alerts/
+│   └── send_alert.py  # Email alert, runs outside the pipeline
 ├── images/
 └── README.md
 ```
@@ -58,6 +62,24 @@ The Gold table adds a `withdrawal_status` column:
 - `LIMIT_EXCEEDED` when `amount` is greater than `transaction_limit`
 - `WITHIN_LIMIT` otherwise
 
+## Email alerts
+
+`alerts/send_alert.py` reads the Gold table, picks up to 100 rows where `amount` is above 10,000 and emails them through Mailtrap. This fixed threshold is separate from the `withdrawal_status` limit check.
+
+It runs as a Databricks Job with two tasks:
+
+| Task | Type | Runs |
+|---|---|---|
+| `run_pipeline` | Pipeline | The transformation pipeline |
+| `send_alert` | Python script | `send_alert.py`, after `run_pipeline` |
+
+The `send_alert` task needs `mailtrap` in its environment dependencies. The script stays out of the pipeline source folder because it sends email and defines no tables.
+
+Known limits:
+
+- Every run resends all matching rows, including ones already reported.
+- The Mailtrap demo sender (`hello@demomailtrap.co`) only delivers to the Mailtrap account owner's address.
+
 ## Supabase sink
 
 The sink uses `foreachBatch`. Each batch is deduplicated on `transaction_id`, then left anti joined against the IDs already in Supabase so existing rows aren't inserted again.
@@ -69,7 +91,8 @@ The sink uses `foreachBatch`. Each batch is deduplicated on `transaction_id`, th
 3. Create these Databricks secrets:
    - scope `supabase`: `host`, `user`, `password`
    - scope `kafka`: `bootstrap_server`, `api_key`, `api_secret`
+   - scope `mailtrap`: `api_token`
 4. Run the `Supa_01` ingestion pipeline.
-5. Run the transformation pipeline.
+5. Create the Job with the two tasks above, set the recipient in `send_alert.py` and run it.
 
 Never commit passwords or API keys to this repository.
