@@ -2,7 +2,11 @@
 
 A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks Lakeflow Spark Declarative Pipelines and Supabase PostgreSQL. It reads transaction events from Kafka, cleans them, joins them with customer data, flags transactions that exceed the customer's limit and sends an email alert for large amounts.
 
-![Uploading thumbnail.png…]()
+## 🎬 Project Demo
+
+Watch the animated walkthrough of my Real-Time Fraud Detection Pipeline.
+
+[▶️ Watch Money Fraud Detection – Animated Demo](money-fraud-detection.mp4)
 
 ## Tech stack
 
