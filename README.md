@@ -2,7 +2,7 @@
 
 A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks Lakeflow Spark Declarative Pipelines and Supabase PostgreSQL. It reads transaction events from Kafka, cleans them, joins them with customer data, flags transactions that exceed the customer's limit and sends an email alert for large amounts.
 
-![DAG graph](images/DAG_Graph.png)
+![Uploading thumbnail.png…]()
 
 ## Tech stack
 
