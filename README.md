@@ -6,7 +6,10 @@ A transaction monitoring pipeline built with Apache Kafka, PySpark, Databricks L
 
 Watch the animated walkthrough of my Real-Time Fraud Detection Pipeline.
 
-[▶️ Watch Money Fraud Detection – Animated Demo](money-fraud-detection.mp4)
+
+https://github.com/user-attachments/assets/c54c8e59-5a0a-466e-bd72-1eecbbbb2fda
+
+
 
 ## Tech stack
 
